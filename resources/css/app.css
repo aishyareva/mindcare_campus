@@ -9,21 +9,63 @@ body {
   color: #22313a;
 }
 
+#app {
+  min-height: 100vh;
+}
+
 button,
 a,
 input,
 select {
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(49, 151, 149, 0.12), transparent 28rem),
+    radial-gradient(circle at 86% 14%, rgba(247, 180, 172, 0.18), transparent 24rem),
+    radial-gradient(circle at 72% 84%, rgba(255, 228, 199, 0.42), transparent 28rem),
+    linear-gradient(135deg, rgba(49, 151, 149, 0.055) 25%, transparent 25%) 0 0 / 34px 34px,
+    linear-gradient(225deg, rgba(35, 21, 117, 0.035) 25%, transparent 25%) 0 0 / 34px 34px,
+    #fdfbf7;
+  position: relative;
+}
+
+.app-shell::before {
+  background-image:
+    linear-gradient(rgba(34, 49, 58, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 49, 58, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  content: '';
+  inset: 0;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent 72%);
+  pointer-events: none;
+  position: fixed;
 }
 
 .soft-panel {
-  @apply rounded-3xl border border-white/70 bg-white/80 shadow-soft backdrop-blur;
+  @apply rounded-3xl border border-white/75 bg-white/80 shadow-soft backdrop-blur-xl;
 }
 
 .primary-button {
   @apply inline-flex items-center justify-center rounded-2xl bg-teal px-5 py-3 font-bold text-white shadow-soft hover:bg-mint focus:outline-none focus:ring-4 focus:ring-mint/30;
+  box-shadow: 0 16px 32px rgba(49, 151, 149, 0.22);
 }
 
 .secondary-button {
   @apply inline-flex items-center justify-center rounded-2xl border border-teal/20 bg-white px-5 py-3 font-bold text-teal hover:border-teal/40 hover:bg-sage/60;
+}
+
+input[type='range'] {
+  cursor: pointer;
 }

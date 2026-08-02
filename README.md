@@ -19,7 +19,7 @@ Versi ini sengaja dibuat tanpa Laravel, database, atau server terpisah agar bisa
 Mahasiswa:
 
 ```text
-NRP: 3124600001
+NRP: 5325600025
 Password: password
 ```
 

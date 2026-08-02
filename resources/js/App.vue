@@ -11,12 +11,12 @@ import {
   RotateCcw,
   Send,
   ShieldCheck,
-  Sparkles,
+  TrendingUp,
 } from '@lucide/vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 const accounts = [
-  { name: 'Mahasiswa Demo', nrp: '3124600001', email: 'mahasiswa@pens.ac.id', password: 'password', role: 'mahasiswa' },
+  { name: 'Mahasiswa Demo', nrp: '5325600025', email: 'mahasiswa@pens.ac.id', password: 'password', role: 'mahasiswa' },
   { name: 'Konselor PENS', nrp: 'ADMIN001', email: 'konselor@pens.ac.id', password: 'password', role: 'konselor' },
 ];
 
@@ -79,6 +79,17 @@ const distribution = computed(() => ({
   Sedang: assessments.value.filter(item => item.stress_level === 'Sedang').length,
   Tinggi: assessments.value.filter(item => item.stress_level === 'Tinggi').length,
 }));
+const averagePss = computed(() => {
+  if (!assessments.value.length) return 0;
+  const total = assessments.value.reduce((sum, item) => sum + item.pss_score, 0);
+  return Math.round(total / assessments.value.length);
+});
+const statusTone = computed(() => {
+  if (!latest.value) return 'Mulai dari satu assessment singkat untuk membaca kondisi hari ini.';
+  if (latest.value.stress_level === 'Rendah') return 'Kondisimu terlihat stabil. Pertahankan ritme tidur, makan, dan jeda belajar yang sudah membantu.';
+  if (latest.value.stress_level === 'Sedang') return 'Ada sinyal tekanan yang perlu dikelola. Pilih satu prioritas tugas dan ambil jeda napas sebelum lanjut.';
+  return 'Tekananmu sedang tinggi. Kurangi beban sementara dan hubungi orang tepercaya bila perasaan ini terus menetap.';
+});
 
 onMounted(() => {
   const savedUser = localStorage.getItem('mindcare_user');
@@ -174,12 +185,11 @@ function openResult(item) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-cream text-ink">
-    <header v-if="currentUser" class="border-b border-teal/10 bg-cream/90 backdrop-blur">
+  <div class="app-shell min-h-screen text-ink">
+    <header v-if="currentUser" class="sticky top-0 z-30 border-b border-white/60 bg-cream/82 backdrop-blur-xl">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <button class="flex items-center gap-3 font-extrabold" @click="view = 'dashboard'">
-          <span class="grid h-10 w-10 place-items-center rounded-2xl bg-sage text-teal"><Sparkles class="h-5 w-5" /></span>
-          <span>MindCare Campus</span>
+        <button class="flex items-center gap-3" @click="view = 'dashboard'">
+          <img src="/images/mindcare_logo.svg" alt="MindCare Campus" class="h-11 w-auto max-w-[190px]" />
         </button>
         <nav class="flex items-center gap-2 text-sm font-semibold">
           <button class="rounded-xl px-3 py-2 text-ink/75 hover:bg-sage" @click="view = 'dashboard'">Dashboard</button>
@@ -195,11 +205,12 @@ function openResult(item) {
     <main class="mx-auto max-w-6xl px-4 py-8">
       <section v-if="view === 'welcome'" class="grid min-h-[86vh] content-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <div class="space-y-7">
-          <div class="inline-flex items-center gap-2 rounded-full bg-sage px-4 py-2 text-sm font-bold text-teal">
-            <Sparkles class="h-4 w-4" /> Prototype self-assessment mahasiswa PENS
+          <img src="/images/mindcare_logo.svg" alt="MindCare Campus" class="h-auto w-72 max-w-full" />
+          <div class="inline-flex items-center gap-2 rounded-full border border-teal/10 bg-white/75 px-4 py-2 text-sm font-bold text-teal shadow-sm backdrop-blur">
+            <ShieldCheck class="h-4 w-4" /> Prototype self-assessment mahasiswa PENS
           </div>
           <div class="space-y-4">
-            <h1 class="text-5xl font-extrabold leading-tight md:text-6xl">MindCare Campus</h1>
+            <h1 class="text-5xl font-extrabold leading-tight md:text-6xl">Kenali tekananmu sebelum terasa terlalu penuh.</h1>
             <p class="max-w-2xl text-lg leading-8 text-ink/70">
               Website prototype untuk mengukur tingkat stres dengan PSS-10 dan KNN yang berjalan langsung di browser.
             </p>
@@ -217,18 +228,26 @@ function openResult(item) {
               <div v-for="label in answerLabels" :key="label" class="rounded-2xl border border-teal/10 bg-white px-4 py-3 font-semibold text-ink/75">{{ label }}</div>
             </div>
           </div>
+          <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-2xl bg-sage/80 p-4"><p class="text-2xl font-extrabold text-teal">13</p><p class="text-xs font-bold text-ink/55">Langkah</p></div>
+            <div class="rounded-2xl bg-peach/80 p-4"><p class="text-2xl font-extrabold text-amber-700">KNN</p><p class="text-xs font-bold text-ink/55">Browser</p></div>
+            <div class="rounded-2xl bg-coral/40 p-4"><p class="text-2xl font-extrabold text-rose-800">3</p><p class="text-xs font-bold text-ink/55">Kategori</p></div>
+          </div>
         </div>
       </section>
 
       <section v-if="view === 'login'" class="grid min-h-[80vh] place-items-center">
         <form class="soft-panel w-full max-w-md space-y-5 p-8" @submit.prevent="doLogin">
-          <div>
-            <p class="text-sm font-bold text-teal">Akun hardcoded</p>
-            <h1 class="mt-2 text-3xl font-extrabold">Masuk Prototype</h1>
+          <div class="space-y-4">
+            <img src="/images/mindcare_logo.svg" alt="MindCare Campus" class="h-auto w-56 max-w-full" />
+            <div>
+              <h1 class="text-3xl font-extrabold">Masuk Prototype</h1>
+              <p class="mt-2 text-sm leading-6 text-ink/60">Gunakan akun demo untuk mencoba alur assessment dan dashboard.</p>
+            </div>
           </div>
           <label class="block">
             <span class="font-semibold">NRP atau Email</span>
-            <input v-model="login.login" class="mt-2 w-full rounded-2xl border border-teal/20 bg-white px-4 py-3 outline-none focus:border-teal" placeholder="3124600001" />
+            <input v-model="login.login" class="mt-2 w-full rounded-2xl border border-teal/20 bg-white px-4 py-3 outline-none focus:border-teal" placeholder="5325600025" />
           </label>
           <label class="block">
             <span class="font-semibold">Password</span>
@@ -237,7 +256,7 @@ function openResult(item) {
           <p v-if="login.error" class="rounded-2xl bg-coral/30 p-3 text-sm font-semibold">{{ login.error }}</p>
           <button class="primary-button w-full">Masuk</button>
           <div class="rounded-2xl bg-paper p-4 text-sm leading-6 text-ink/70">
-            Mahasiswa: <b>3124600001</b> / <b>password</b><br />
+            Mahasiswa: <b>5325600025</b> / <b>password</b><br />
             Konselor: <b>ADMIN001</b> / <b>password</b>
           </div>
         </form>
@@ -258,7 +277,16 @@ function openResult(item) {
               <p class="mt-2 text-ink/65">Skor PSS-10: {{ latest.pss_score }}</p>
             </div>
             <p v-else class="mt-4 text-ink/65">Belum ada assessment tersimpan di browser ini.</p>
+            <div class="mt-6 rounded-3xl bg-paper p-5">
+              <div class="flex items-center gap-2 font-extrabold text-teal"><TrendingUp class="h-5 w-5" /> Rekomendasi cepat</div>
+              <p class="mt-3 text-sm leading-6 text-ink/68">{{ statusTone }}</p>
+            </div>
           </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          <div class="soft-panel p-5"><p class="text-sm font-bold text-ink/55">Total Assessment</p><p class="mt-2 text-3xl font-extrabold">{{ assessments.length }}</p></div>
+          <div class="soft-panel p-5"><p class="text-sm font-bold text-ink/55">Rata-rata PSS</p><p class="mt-2 text-3xl font-extrabold">{{ averagePss }}</p></div>
+          <div class="soft-panel p-5"><p class="text-sm font-bold text-ink/55">Mode Data</p><p class="mt-2 text-3xl font-extrabold">Lokal</p></div>
         </div>
         <div class="soft-panel p-6">
           <h2 class="text-2xl font-extrabold">Riwayat assessment</h2>
